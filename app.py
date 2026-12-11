@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from common import CATEGORIES, SUPPLIERS, WAREHOUSES  # noqa: E402
 from risk import late_probability, stockout_table  # noqa: E402
 
-st.set_page_config(page_title="Inventory and Supplier Risk", page_icon="📦", layout="wide")
+st.set_page_config(page_title="Inventory and Supplier Risk | Surya Prakash", page_icon="📦", layout="wide")
 st.markdown("""<style>
 .block-container{padding-top:3.5rem;max-width:1250px}
 .hero{background:linear-gradient(120deg,#1e3a8a,#3b82f6);color:#fff;padding:18px 24px;border-radius:14px;margin-bottom:14px}
