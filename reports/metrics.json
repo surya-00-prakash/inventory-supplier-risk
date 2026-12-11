@@ -1,0 +1,22 @@
+{
+ "Logistic Regression": {
+  "ROC_AUC": 0.693,
+  "PR_AUC": 0.539,
+  "Brier": 0.192
+ },
+ "Gradient Boosting": {
+  "ROC_AUC": 0.69,
+  "PR_AUC": 0.53,
+  "Brier": 0.193
+ },
+ "Baseline (supplier average)": {
+  "ROC_AUC": 0.66,
+  "PR_AUC": 0.466,
+  "Brier": 0.2
+ },
+ "test_late_rate": 0.313,
+ "chosen_model": "Gradient Boosting",
+ "calibration": {
+  "max_gap": 0.086
+ }
+}

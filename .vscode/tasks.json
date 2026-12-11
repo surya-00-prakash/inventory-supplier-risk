@@ -1,0 +1,8 @@
+{ "version": "2.0.0", "tasks": [
+  { "label": "1. Install packages", "type": "shell", "command": "python -m pip install -r requirements.txt", "problemMatcher": [] },
+  { "label": "2. Generate data", "type": "shell", "command": "python src/generate_data.py", "problemMatcher": [] },
+  { "label": "3. Train model", "type": "shell", "command": "python src/train.py", "problemMatcher": [] },
+  { "label": "4. Run app", "type": "shell", "command": "python -m streamlit run app.py", "problemMatcher": [], "isBackground": true },
+  { "label": "Setup and run (all steps)", "dependsOrder": "sequence",
+    "dependsOn": ["1. Install packages", "2. Generate data", "3. Train model", "4. Run app"],
+    "problemMatcher": [], "group": { "kind": "build", "isDefault": true } } ] }
