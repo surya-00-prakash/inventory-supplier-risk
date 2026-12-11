@@ -1,5 +1,7 @@
 # 📦 Inventory and Supplier Risk
 
+**▶ [Try the live app](https://surya-inventory-supplier-risk.streamlit.app)**
+
 Predicts which **purchase orders will arrive late** and which **products may run out of stock** before their order arrives, with a suggested reorder quantity.
 Python, pandas, scikit-learn, Streamlit.
 
