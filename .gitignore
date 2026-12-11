@@ -1,5 +1,5 @@
 __pycache__/
 *.pyc
 .venv/
-data/*.csv
-models/*.joblib
+data/raw/*
+!data/raw/README.md

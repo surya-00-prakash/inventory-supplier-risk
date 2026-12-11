@@ -1,50 +1,36 @@
-# 📦 Inventory and Supplier Risk
+# 🚚 Seller (Supplier) Risk (real Olist data)
 
-**▶ [Try the live app](https://surya-inventory-supplier-risk.streamlit.app)**
+**▶ [Try the live app](https://surya-inventory-supplier-risk.streamlit.app)** · by Surya Prakash
 
-Predicts which **purchase orders will arrive late** and which **products may run out of stock** before their order arrives, with a suggested reorder quantity.
-Python, pandas, scikit-learn, Streamlit.
+Finds which sellers on a marketplace hand parcels to the carrier late, and predicts which new orders are at risk. Built on **real data**: about 99,000 seller shipments from Olist, a Brazilian online marketplace (2016-2018, CC BY-NC-SA 4.0). Python, pandas, scikit-learn, Streamlit. The raw CSVs are not stored here (see `data/raw/README.md`).
 
-> **Data is simulated** (`src/generate_data.py`): 18,000 received purchase orders over 2 years, 8 suppliers, 4 warehouses (Ranchi, Hazaribagh, Dhanbad, Bokaro), 30 products, plus a stock snapshot for today. Orders stop 25 days before today so that every order has already arrived (otherwise the newest data would be missing the slowest, late orders). Replace the CSVs in `data/` with real purchase orders (same columns) to get real results.
-
-## What it is used for
-- **Stock-out watchlist:** for each warehouse and product, the chance the shelf runs empty before the order arrives, and how much to order when no order is placed yet.
-- **Supplier scorecard:** late-delivery rate, average delay, and the trend over time for each supplier.
-- **Check a purchase order:** the chance a new order arrives late, so the buyer can order earlier, split the order, or add safety stock.
+## Question
+Each order gives the seller a deadline (`shipping_limit_date`). Did the seller hand the parcel to the carrier after it? That is the supplier-reliability problem, measured on real data. (An earlier version of this repo used simulated stock-out data, which I replaced.)
 
 ## Method
-1. **Late-delivery model.** Features are known when the order is placed: supplier, category, warehouse, quantity, promised lead time, month, monsoon and festival season, and the supplier's **recent performance** (its last 40 orders that had already arrived before this order was placed, so there is no leakage from the future). Order-size and fill values come from training rows only, and training orders that arrive after the cut date are dropped (purging).
-2. **Honest testing.** Time-ordered split: oldest 64% train, next 16% validation (picks Logistic Regression or Gradient Boosting), latest 20% test (scored once). Compared with a simple baseline, "this supplier's average late rate".
-3. **Calibration check.** When the model says 30%, about 30% of those orders should be late. The test shows the gap per group.
-4. **Stock-out risk.** Monte Carlo simulation (3,000 runs per product): the order is late with the model's probability and then adds a random delay, demand varies around its average, and the risk is the share of runs where demand reaches the stock on hand before the order arrives.
+- Label: hand-off to the carrier after the deadline (5.7% of 98,986 seller-orders, 2,977 sellers).
+- **Leak-free seller history:** each order uses only the seller's record from the 120 days before the order was placed, counting only shipments already handed over by then.
+- Time-ordered split: train on orders before March 2018 whose outcome was already known at that date, test on May 2018 onwards (26,011 orders).
+- Models: logistic regression and gradient boosting.
 
-## Results (test = latest 20% of orders, 31% of them late)
-| Model | ROC-AUC | PR-AUC | Brier (lower is better) |
+## Results on future orders
+| Model | ROC-AUC | PR-AUC | Share of late hand-offs found in riskiest 10% |
 |---|---|---|---|
-| **Gradient Boosting** (chosen on validation) | **0.69** | 0.53 | 0.193 |
-| Logistic Regression | 0.69 | 0.54 | 0.192 |
-| Baseline (supplier average) | 0.66 | 0.47 | 0.200 |
+| Base rate | 0.50 | 0.047 | 10% |
+| Logistic regression | 0.616 | 0.083 | 24.8% |
+| **Gradient boosting** | **0.641** | 0.084 | 22.2% |
 
-The two models are tied on the test set. The model is chosen on the validation slice, not the test set, so the test winner can differ slightly.
+Better than chance (about 2x in the top 10%) but modest. I report it as it is.
 
-Delivery delays are partly random, so a modest AUC is realistic. Both models beat the baseline mainly because it uses each supplier's **recent** performance, monsoon and festival effects and order size.
+## Limits
+- Hand-off is a seller behaviour, not a stock-out. The data has no inventory levels.
+- Seller identifiers are anonymised and shortened in the scorecard.
+- Brazil 2016-2018, observational. The scorecard shows who is late, not why.
 
 ## Run it
 ```bash
 pip install -r requirements.txt
-python src/generate_data.py   # simulated data -> data/
-python src/train.py           # trains the model -> models/, reports/
+# download the Olist CSVs into data/raw/ (see data/raw/README.md)
+python src/build.py
 streamlit run app.py
-```
-The data and model files are not stored in git. If they are missing, the app creates them on first start (about 20 seconds).
-
-## Structure
-```
-app.py                  Streamlit app (4 tabs)
-src/common.py           warehouses, suppliers, products
-src/generate_data.py    simulated purchase orders and stock snapshot
-src/features.py         features known at order time (recent supplier performance)
-src/train.py            trains, validates and tests the late-delivery model
-src/risk.py             stock-out risk simulation and suggested order quantity
-reports/                metrics.json, supplier_scorecard.csv, model_check.png
 ```
