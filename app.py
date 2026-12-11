@@ -45,4 +45,4 @@ with t3:
     st.dataframe(pd.DataFrame(r).T, height=180)
     st.write("Late hand-off rate by the time the seller is given to ship:")
     st.dataframe(pd.Series(M["rate_by_allowance"], name="late rate").to_frame().style.format("{:.1%}"))
-    st.write("Honest summary: the model is better than chance but modest. The seller's own recent late rate is the useful signal; the shipping window alone is not (see the table above).")
+    st.write("Honest summary: the model is better than chance but modest. The shipping window alone is not a clear signal (see the table above).")
